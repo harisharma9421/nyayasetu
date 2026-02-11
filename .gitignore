@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+.DS_Store
+*.log
+
+# Backend environment and local config
+backend/.env
+
+# Frontend build artifacts
+nyayasetu-frontend/dist
+
