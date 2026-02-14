@@ -13,6 +13,12 @@ type ApiQuestion = {
   options: string[];
 };
 
+type QuizDetailedResult = {
+  isCorrect: boolean;
+  correctOptionIndex: number;
+  explanation: string;
+};
+
 const CivicQuizPage = () => {
   const [questions, setQuestions] = useState<ApiQuestion[]>([]);
   const [current, setCurrent] = useState(0);
@@ -21,13 +27,14 @@ const CivicQuizPage = () => {
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [detailedResults, setDetailedResults] = useState<QuizDetailedResult[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
     const run = async () => {
       try {
         // Fetch random law-related questions from backend
-        const res = await apiFetch<{ questions: ApiQuestion[] }>("/quizzes/random?limit=5");
+        const res = await apiFetch<{ questions: ApiQuestion[] }>("/quizzes/random?limit=10");
         setQuestions(res.data.questions);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Unable to load quiz questions";
@@ -68,12 +75,13 @@ const CivicQuizPage = () => {
         score: number;
         total: number;
         percentage: number;
-        detailed: { isCorrect: boolean }[];
+        detailed: QuizDetailedResult[];
       }>("/quizzes/submit", {
         method: "POST",
         body: payload
       });
       setAnswers(res.data.detailed.map((d) => d.isCorrect));
+      setDetailedResults(res.data.detailed);
       setShowResult(true);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to submit quiz";
@@ -92,6 +100,7 @@ const CivicQuizPage = () => {
     setSelected(null);
     setAnswers([]);
     setShowResult(false);
+    setDetailedResults([]);
   };
 
   const score = answers.filter(Boolean).length;
@@ -174,16 +183,39 @@ const CivicQuizPage = () => {
                   : "Explore our Law Simplifier to build your knowledge."}
               </p>
               <div className="space-y-2 text-left mb-6">
-                {questions.map((q, i) => (
-                  <div key={q._id} className="flex items-center gap-2 text-sm p-2 rounded-lg">
-                    {answers[i] ? (
-                      <CheckCircle className="h-4 w-4 text-success shrink-0" />
-                    ) : (
-                      <XCircle className="h-4 w-4 text-danger shrink-0" />
-                    )}
-                    <span className={answers[i] ? "" : "text-muted-foreground"}>{q.question}</span>
-                  </div>
-                ))}
+                {questions.map((q, i) => {
+                  const isCorrect = answers[i];
+                  const detail = detailedResults[i];
+                  const correctIndex = detail?.correctOptionIndex ?? 0;
+                  const correctOption = q.options[correctIndex];
+
+                  return (
+                    <div key={q._id} className="text-sm p-2 rounded-lg border border-border/60 bg-card/60">
+                      <div className="flex items-center gap-2 mb-1">
+                        {isCorrect ? (
+                          <CheckCircle className="h-4 w-4 text-success shrink-0" />
+                        ) : (
+                          <XCircle className="h-4 w-4 text-danger shrink-0" />
+                        )}
+                        <span className={isCorrect ? "" : "text-foreground"}>{q.question}</span>
+                      </div>
+                      {!isCorrect && (
+                        <div className="ml-6 space-y-1 text-xs text-muted-foreground">
+                          <p>
+                            <span className="font-semibold text-foreground">Correct answer:</span>{" "}
+                            {correctOption}
+                          </p>
+                          {detail?.explanation && (
+                            <p>
+                              <span className="font-semibold text-foreground">Why:</span>{" "}
+                              {detail.explanation}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
               <Button onClick={reset} variant="outline" className="gap-2">
                 <RotateCcw className="h-4 w-4" /> Try Again

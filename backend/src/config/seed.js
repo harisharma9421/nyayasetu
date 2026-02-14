@@ -468,7 +468,142 @@ const run = async () => {
     isActive: true
   });
 
+  // Additional Authorities
+  await Authority.insertMany([
+    {
+      name: "Supreme Court of India",
+      type: "judiciary",
+      jurisdictionLevel: "national",
+      coverage: { state: "All", district: "All", city: "New Delhi" },
+      issueCategoriesHandled: ["constitutional_rights", "appeal", "pil"],
+      contact: {
+        phone: "1881",
+        email: "supremecourt@nic.in",
+        website: "https://main.sci.gov.in"
+      },
+      avgResponseTimeHours: 168,
+      isActive: true
+    },
+    {
+      name: "High Court of Delhi",
+      type: "judiciary",
+      jurisdictionLevel: "state",
+      coverage: { state: "Delhi", district: "All" },
+      issueCategoriesHandled: ["appeal", "writ_petition", "civil_dispute", "criminal_case"],
+      contact: {
+        phone: "011-23387949",
+        website: "https://delhihighcourt.nic.in"
+      },
+      avgResponseTimeHours: 72,
+      isActive: true
+    },
+    {
+      name: "Bombay High Court",
+      type: "judiciary",
+      jurisdictionLevel: "state",
+      coverage: { state: "Maharashtra", district: "All" },
+      issueCategoriesHandled: ["appeal", "writ_petition", "civil_dispute"],
+      contact: {
+        phone: "022-22673059",
+        website: "https://bombayhighcourt.nic.in"
+      },
+      avgResponseTimeHours: 72,
+      isActive: true
+    },
+    {
+      name: "District & Sessions Court",
+      type: "judiciary",
+      jurisdictionLevel: "district",
+      coverage: { state: "ExampleState", district: "ExampleDistrict" },
+      issueCategoriesHandled: ["civil_dispute", "criminal_case", "family_dispute"],
+      contact: {
+        phone: "1234567890",
+        website: "https://districts.ecourts.gov.in"
+      },
+      avgResponseTimeHours: 48,
+      isActive: true
+    },
+    {
+      name: "Local Police Station",
+      type: "police",
+      jurisdictionLevel: "city",
+      coverage: { state: "ExampleState", district: "ExampleDistrict", city: "ExampleCity" },
+      issueCategoriesHandled: ["theft", "assault", "accident", "harassment", "public_nuisance"],
+      contact: {
+        phone: "100",
+        email: "sho@police.example"
+      },
+      avgResponseTimeHours: 2,
+      isActive: true
+    },
+    {
+      name: "Cyber Crime Cell",
+      type: "police",
+      jurisdictionLevel: "district",
+      coverage: { state: "ExampleState", district: "ExampleDistrict" },
+      issueCategoriesHandled: ["cyber_crime", "online_fraud", "stalking"],
+      contact: {
+        phone: "1930",
+        website: "https://cybercrime.gov.in"
+      },
+      avgResponseTimeHours: 12,
+      isActive: true
+    },
+    {
+      name: "Mahila Thana (Women's Police Station)",
+      type: "police",
+      jurisdictionLevel: "district",
+      coverage: { state: "ExampleState", district: "ExampleDistrict" },
+      issueCategoriesHandled: ["dowry", "domestic_violence", "women_safety"],
+      contact: {
+        phone: "1091",
+      },
+      avgResponseTimeHours: 1,
+      isActive: true
+    },
+    {
+      name: "District Consumer Disputes Redressal Commission",
+      type: "consumer_forum",
+      jurisdictionLevel: "district",
+      coverage: { state: "ExampleState", district: "ExampleDistrict" },
+      issueCategoriesHandled: ["consumer_complaint", "service_deficiency", "unfair_trade"],
+      contact: {
+        phone: "1800-11-4000",
+        website: "https://consumerhelpline.gov.in"
+      },
+      avgResponseTimeHours: 120,
+      isActive: true
+    },
+    {
+      name: "National Human Rights Commission (NHRC)",
+      type: "commission",
+      jurisdictionLevel: "national",
+      coverage: { state: "All" },
+      issueCategoriesHandled: ["human_rights_violation", "custodial_violence"],
+      contact: {
+        phone: "14433",
+        website: "https://nhrc.nic.in"
+      },
+      avgResponseTimeHours: 168,
+      isActive: true
+    },
+    {
+      name: "Central Information Commission (CIC)",
+      type: "commission",
+      jurisdictionLevel: "national",
+      coverage: { state: "All" },
+      issueCategoriesHandled: ["rti_appeal", "information_denial"],
+      contact: {
+        phone: "011-26183053",
+        website: "https://cic.gov.in"
+      },
+      avgResponseTimeHours: 336,
+      isActive: true
+    }
+  ]);
+
   await QuizQuestion.insertMany([
+    // Existing
     {
       question: "Section 420 IPC primarily deals with which type of offence?",
       options: ["Murder", "Cheating and dishonestly inducing delivery of property", "Public nuisance", "Rash driving"],
@@ -495,6 +630,97 @@ const run = async () => {
       difficulty: "easy",
       tags: ["traffic", "ipc"],
       category: "ipc_traffic"
+    },
+    // NEW QUESTIONS below
+    {
+      question: "What is the primary remedy provided under Article 32 of the Constitution of India?",
+      options: ["Right to property", "Right to Constitutional Remedies (approach Supreme Court)", "Right to vote", "Right to strike"],
+      correctOptionIndex: 1,
+      explanation: "Article 32 allows individuals to move the Supreme Court to seek enforcement of Fundamental Rights.",
+      difficulty: "medium",
+      tags: ["constitution", "fundamental_rights"],
+      category: "constitution"
+    },
+    {
+      question: "Under the DK Basu guidelines, what must a police officer carry while making an arrest?",
+      options: ["A weapon", "Visible and clear identification and name tag", "Handcuffs", "Arrest warrant only"],
+      correctOptionIndex: 1,
+      explanation: "The DK Basu guidelines mandate that arresting officers must wear visible, accurate, and clear name tags with their designations.",
+      difficulty: "medium",
+      tags: ["police", "arrest", "rights"],
+      category: "legal_awareness"
+    },
+    {
+      question: "What is the time limit for filing a consumer complaint in the District Forum from the cause of action?",
+      options: ["1 year", "2 years", "3 years", "5 years"],
+      correctOptionIndex: 1,
+      explanation: "A consumer complaint must generally be filed within two years from the date on which the cause of action arose.",
+      difficulty: "hard",
+      tags: ["consumer", "cpa"],
+      category: "legal_awareness"
+    },
+    {
+      question: "Which number should you dial to report financial cyber fraud immediately in India?",
+      options: ["100", "112", "1930", "1098"],
+      correctOptionIndex: 2,
+      explanation: "1930 is the National Cyber Crime Reporting Helpline number, managed by I4C, MHA.",
+      difficulty: "easy",
+      tags: ["cyber_crime", "helpline"],
+      category: "cyber_law"
+    },
+    {
+      question: "Is registration of FIR mandatory for cognizable offences?",
+      options: ["No, it depends on the police officer", "Yes, under Section 154 CrPC (now BNSS)", "Only for serious crimes like murder", "Only if the victim pays a fee"],
+      correctOptionIndex: 1,
+      explanation: "Registration of FIR is mandatory if the information discloses a cognizable offence.",
+      difficulty: "medium",
+      tags: ["fir", "police", "crpc"],
+      category: "legal_procedures"
+    },
+    {
+      question: "Which Act guarantees the 'Right to Information' to citizens?",
+      options: ["Official Secrets Act", "RTI Act, 2005", "IT Act, 2000", "Consumer Protection Act"],
+      correctOptionIndex: 1,
+      explanation: "The Right to Information Act, 2005 empowers citizens to seek information from public authorities.",
+      difficulty: "easy",
+      tags: ["rti", "transparency"],
+      category: "legal_awareness"
+    },
+    {
+      question: "Can an arrested person be detained in police custody for more than 24 hours without a Magistrate's order?",
+      options: ["Yes, up to 7 days", "No", "Yes, if the crime is serious", "Yes, with permission of SP"],
+      correctOptionIndex: 1,
+      explanation: "An arrested person must be produced before the nearest Magistrate within 24 hours (excluding travel time).",
+      difficulty: "medium",
+      tags: ["arrest", "rights", "constitution"],
+      category: "legal_procedures"
+    },
+    {
+      question: "What does 'PIL' stand for in the Indian legal context?",
+      options: ["Private Interest Litigation", "Public Interest Litigation", "Police Investigation Law", "Public Inquiry Law"],
+      correctOptionIndex: 1,
+      explanation: "Public Interest Litigation (PIL) allows any public-spirited person to approach the court for public cause.",
+      difficulty: "easy",
+      tags: ["pil", "court"],
+      category: "legal_awareness"
+    },
+    {
+      question: "Which of the following falls under 'Fundamental Duties' of a citizen?",
+      options: ["To pay taxes", "To vote in elections", "To safeguard public property and abjure violence", "To criticize the government"],
+      correctOptionIndex: 2,
+      explanation: "Safeguarding public property and abjuring violence is a Fundamental Duty under Article 51A.",
+      difficulty: "medium",
+      tags: ["constitution", "duties"],
+      category: "constitution"
+    },
+    {
+      question: "Can a woman be arrested after sunset and before sunrise?",
+      options: ["Yes, anytime", "No, except in exceptional circumstances with Magistrate's permission", "Yes, if a female officer is present", "No, never"],
+      correctOptionIndex: 1,
+      explanation: "Section 46(4) CrPC (and BNSS equivalent) prohibits arrest of women at night unless exceptional circumstances exist and a Judicial Magistrate permits.",
+      difficulty: "medium",
+      tags: ["women_rights", "arrest"],
+      category: "legal_procedures"
     }
   ]);
 

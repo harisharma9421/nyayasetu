@@ -15,11 +15,14 @@ import { ApiResponse } from "./utils/ApiResponse.js";
 // Routes
 import authRoutes from "./routes/auth.routes.js";
 import civicIssueRoutes from "./routes/civicIssue.routes.js";
+import caseExtrasRoutes from "./routes/caseExtras.routes.js";
 import lawRoutes from "./routes/law.routes.js";
 import authorityRoutes from "./routes/authority.routes.js";
 import quizRoutes from "./routes/quiz.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
 import chatRoutes from "./routes/chat.routes.js";
+import antigravityRoutes from "./routes/antigravity.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
 
@@ -79,11 +82,15 @@ app.get("/health", (req, res) => {
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/issues", civicIssueRoutes);
+
 app.use("/api/laws", lawRoutes);
 app.use("/api/authorities", authorityRoutes);
 app.use("/api/quizzes", quizRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/antigravity", antigravityRoutes);
+app.use("/api", caseExtrasRoutes);
+app.use("/api/admin", adminRoutes);
 
 // 404 handler
 app.use((req, res) => {

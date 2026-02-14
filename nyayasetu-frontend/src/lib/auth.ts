@@ -49,3 +49,12 @@ export async function loginUser(input: { email: string; password: string }) {
   return res.data;
 }
 
+export async function createAnonymousSession() {
+  const res = await apiFetch<AuthPayload>("/auth/anonymous", {
+    method: "POST"
+  });
+  storeAuth(res.data);
+  return res.data;
+}
+
+

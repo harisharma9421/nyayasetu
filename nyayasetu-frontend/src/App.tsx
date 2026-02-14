@@ -21,6 +21,9 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import NotFound from "./pages/NotFound";
 import LegalChatPage from "./pages/LegalChatPage";
+import CaseDetailsPage from "./pages/CaseDetailsPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminAccessPage from "./pages/AdminAccessPage";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +45,9 @@ const App = () => (
           <Route path="/evidence" element={<EvidenceChecklistPage />} />
           <Route path="/quiz" element={<CivicQuizPage />} />
           <Route path="/chat" element={<LegalChatPage />} />
+          <Route path="/cases/:id" element={<CaseDetailsPage />} />
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin-access" element={<AdminAccessPage />} />
           <Route path="/rights-duties" element={<RightsDutiesPage />} />
           <Route path="/anonymous" element={<AnonymousModePage />} />
           <Route path="/about" element={<AboutPage />} />

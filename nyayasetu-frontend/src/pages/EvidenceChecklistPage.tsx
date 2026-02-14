@@ -7,9 +7,15 @@ import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 import { useLocation } from "react-router-dom";
 
+type EvidenceItem = {
+  id: string;
+  title: string;
+  description: string;
+  status: "pending" | "completed";
+};
+
 const EvidenceChecklistPage = () => {
-  const [items, setItems] = useState<{ label: string; hint: string }[]>([]);
-  const [checked, setChecked] = useState<boolean[]>([]);
+  const [items, setItems] = useState<EvidenceItem[]>([]);
   const { toast } = useToast();
   const location = useLocation();
 
@@ -21,17 +27,12 @@ const EvidenceChecklistPage = () => {
       if (!issueId) return;
 
       try {
-        const res = await apiFetch<{ checklists: { items: { label: string; description?: string }[] }[] }>(
-          `/issues/${issueId}/evidence`
-        );
-        const first = res.data.checklists[0];
-        if (!first) return;
-        const mapped = first.items.map((it) => ({
-          label: it.label,
-          hint: it.description || ""
-        }));
-        setItems(mapped);
-        setChecked(new Array(mapped.length).fill(false));
+        // Use per-case checklist so that completion is persisted and can be
+        // surfaced on the dashboard and in the case details view.
+        const res = await apiFetch<{ items: EvidenceItem[] }>(`/issues/${issueId}/evidence-checklist`, {
+          auth: true
+        });
+        setItems(res.data.items);
       } catch (error) {
         const message = error instanceof Error ? error.message : "Unable to load checklist";
         toast({
@@ -45,13 +46,39 @@ const EvidenceChecklistPage = () => {
     void run();
   }, [location.search, toast]);
 
-  const completedCount = checked.filter(Boolean).length;
+  const completedCount = items.filter((i) => i.status === "completed").length;
   const progress = items.length === 0 ? 0 : Math.round((completedCount / items.length) * 100);
 
-  const toggle = (i: number) => {
-    const next = [...checked];
-    next[i] = !next[i];
-    setChecked(next);
+  const toggle = async (item: EvidenceItem) => {
+    const params = new URLSearchParams(location.search);
+    const issueIdFromQuery = params.get("issueId");
+    const issueId = issueIdFromQuery || sessionStorage.getItem("nyayasetu_last_issue_id");
+    if (!issueId) return;
+
+    const nextStatus = item.status === "completed" ? "pending" : "completed";
+    // Optimistic update
+    setItems((prev) =>
+      prev.map((e) => (e.id === item.id ? { ...e, status: nextStatus } : e))
+    );
+
+    try {
+      await apiFetch(`/issues/${issueId}/evidence-checklist/${item.id}`, {
+        method: "PATCH",
+        auth: true,
+        body: { status: nextStatus }
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to update evidence item";
+      toast({
+        title: "Update failed",
+        description: message,
+        variant: "destructive"
+      });
+      // Revert on error
+      setItems((prev) =>
+        prev.map((e) => (e.id === item.id ? { ...e, status: item.status } : e))
+      );
+    }
   };
 
   return (
@@ -76,25 +103,32 @@ const EvidenceChecklistPage = () => {
                 Run an issue analysis first so NyayaSetu can suggest a tailored evidence checklist for your situation.
               </p>
             )}
-            {items.map((item, i) => (
-              <div key={i} onClick={() => toggle(i)} className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
-                checked[i] ? "border-success/30 bg-success/5" : "border-border bg-card hover:bg-muted/50"
-              }`}>
+            {items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => void toggle(item)}
+                className={`w-full text-left flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
+                  item.status === "completed"
+                    ? "border-success/30 bg-success/5"
+                    : "border-border bg-card hover:bg-muted/50"
+                }`}
+              >
                 <div className={`h-6 w-6 rounded-md border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                  checked[i] ? "bg-success border-success" : "border-border"
+                  item.status === "completed" ? "bg-success border-success" : "border-border"
                 }`}>
-                  {checked[i] && <CheckCircle className="h-4 w-4 text-success-foreground" />}
+                  {item.status === "completed" && <CheckCircle className="h-4 w-4 text-success-foreground" />}
                 </div>
                 <div className="flex-1">
-                  <div className="font-medium text-sm">{item.label}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{item.hint}</div>
+                  <div className="font-medium text-sm">{item.title}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.description}</div>
                 </div>
                 <div className="shrink-0">
                   <div className="flex items-center gap-1 text-xs text-muted-foreground px-3 py-1.5 rounded-lg border border-dashed border-border hover:border-primary hover:text-primary transition-colors">
                     <Upload className="h-3 w-3" /> Upload
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </motion.div>

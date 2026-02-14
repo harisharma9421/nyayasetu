@@ -6,7 +6,14 @@ import Layout from "@/components/Layout";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
 
-const categories = ["Consumer dispute", "Noise pollution", "Water supply", "Road & traffic", "Property issue", "RTI request"];
+const categories = [
+  "Consumer dispute",
+  "Noise pollution",
+  "Water supply",
+  "Road & traffic",
+  "Property issue",
+  "RTI request"
+];
 
 type Authority = {
   _id: string;
@@ -110,7 +117,7 @@ const AuthorityMappingPage = () => {
             </Select>
           </div>
 
-          {/* Suggested authority */}
+          {/* Suggested authority for the selected category */}
           {loading && <p className="text-sm text-muted-foreground mb-4">Finding best authority…</p>}
           {mapped && mapped.authority && (
             <div className="rounded-xl border border-border bg-card p-5 shadow-card mb-8">
@@ -123,6 +130,36 @@ const AuthorityMappingPage = () => {
                 Response time (approx.):{" "}
                 {mapped.eta != null ? `${Math.round(mapped.eta / 24)} days` : "varies by workload"}
               </p>
+            </div>
+          )}
+
+          {/* Quick stats across all configured authorities */}
+          {authorities.length > 0 && (
+            <div className="grid sm:grid-cols-3 gap-3 mb-8 text-xs">
+              <div className="rounded-lg border border-border bg-card p-3">
+                <p className="font-semibold text-sm">Total authorities</p>
+                <p className="text-2xl font-bold mt-1">{authorities.length}</p>
+              </div>
+              <div className="rounded-lg border border-border bg-card p-3">
+                <p className="font-semibold text-sm">Fastest response</p>
+                <p className="mt-1">
+                  {Math.min(
+                    ...authorities
+                      .map((a) => a.avgResponseTimeHours || 0)
+                      .filter((v) => v > 0)
+                  ) / 24 || "—"}{" "}
+                  days
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-card p-3">
+                <p className="font-semibold text-sm">Mapped types</p>
+                <p className="mt-1">
+                  {
+                    Array.from(new Set(authorities.map((a) => a.type))).length
+                  }{" "}
+                  categories
+                </p>
+              </div>
             </div>
           )}
 

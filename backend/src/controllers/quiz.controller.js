@@ -4,7 +4,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 
 export const getRandomQuestions = async (req, res) => {
-  const limit = Math.min(Number(req.query.limit) || 5, 20);
+  const limit = Math.min(Number(req.query.limit) || 10, 20);
 
   const pipeline = [
     { $match: { isActive: true } },

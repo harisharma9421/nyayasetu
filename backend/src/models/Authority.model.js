@@ -11,7 +11,7 @@ const AuthoritySchema = new Schema(
     },
     type: {
       type: String,
-      enum: ["police", "municipal", "court", "ombudsman", "helpline", "other"],
+      enum: ["police", "municipal", "court", "ombudsman", "helpline", "commission", "consumer_forum", "judiciary", "other"],
       required: true,
       index: true
     },

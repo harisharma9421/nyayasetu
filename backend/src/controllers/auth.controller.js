@@ -170,4 +170,35 @@ export const refresh = async (req, res) => {
   );
 };
 
+export const elevateToAdmin = async (req, res) => {
+  const { adminCode } = req.body;
+  if (!adminCode || adminCode !== env.adminInviteCode) {
+    throw new ApiError(403, "Invalid admin access code", [], true, "AUTH_ADMIN_CODE_INVALID");
+  }
+
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    throw new ApiError(404, "User not found", [], true, "AUTH_USER_NOT_FOUND");
+  }
+
+  user.role = "admin";
+  await user.save();
+
+  const token = signAccessToken(user);
+  const refreshToken = await generateRefreshToken(user._id.toString());
+
+  return res.json(
+    ApiResponse.success("Admin access granted", {
+      token,
+      refreshToken,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    })
+  );
+};
+
 

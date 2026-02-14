@@ -31,7 +31,7 @@ export const navigateIssue = async (req, res) => {
 export const getIssueById = async (req, res) => {
   const { id } = req.params;
   const issue = await CivicIssue.findById(id)
-    .populate("identifiedLaw responsibleAuthority evidenceChecklist")
+    .populate("lawId responsibleAuthority evidenceChecklist")
     .lean();
   if (!issue) {
     throw new ApiError(404, "Issue not found");

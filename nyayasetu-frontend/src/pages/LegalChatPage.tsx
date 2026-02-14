@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,29 @@ const LegalChatPage = () => {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Load previous chat history for this user from the backend.
+  useEffect(() => {
+    const run = async () => {
+      try {
+        const res = await apiFetch<{
+          messages: { sender: "user" | "ai"; message: string }[];
+        }>("/chat/history", {
+          auth: true
+        });
+        const mapped =
+          res.data.messages?.map((m) => ({
+            role: m.sender === "user" ? "user" : "assistant",
+            content: m.message
+          })) ?? [];
+        setMessages(mapped);
+      } catch {
+        // If history fails to load, we simply start with an empty chat.
+      }
+    };
+
+    void run();
+  }, []);
+
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
     const nextMessages = [...messages, { role: "user", content: input.trim() }];
@@ -24,15 +47,18 @@ const LegalChatPage = () => {
       setLoading(true);
       const res = await apiFetch<{ reply: string }>("/chat", {
         method: "POST",
-        body: { messages: nextMessages }
+        body: { messages: nextMessages },
+        auth: true
       });
       setMessages([...nextMessages, { role: "assistant", content: res.data.reply }]);
-    } catch {
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Sorry, I could not answer that right now. Please try again in a moment.";
       setMessages([
         ...nextMessages,
         {
           role: "assistant",
-          content: "Sorry, I could not answer that right now. Please try again in a moment."
+          content: message
         }
       ]);
     } finally {
@@ -69,6 +95,16 @@ const LegalChatPage = () => {
               </div>
             </div>
           ))}
+          {loading && (
+            <div className="flex justify-start">
+              <div className="px-3 py-2 rounded-lg text-sm max-w-[60%] bg-muted text-muted-foreground flex items-center gap-2">
+                <span className="inline-flex h-1.5 w-1.5 rounded-full bg-muted-foreground/70 animate-bounce" />
+                <span className="inline-flex h-1.5 w-1.5 rounded-full bg-muted-foreground/70 animate-bounce [animation-delay:120ms]" />
+                <span className="inline-flex h-1.5 w-1.5 rounded-full bg-muted-foreground/70 animate-bounce [animation-delay:240ms]" />
+                <span className="text-xs font-medium tracking-wide">NyayaSetu is thinking…</span>
+              </div>
+            </div>
+          )}
         </div>
 
         <form

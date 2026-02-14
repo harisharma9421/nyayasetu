@@ -1,4 +1,5 @@
 import { CivicIssue } from "../models/CivicIssue.model.js";
+import { CaseTimelineEvent } from "../models/CaseTimelineEvent.model.js";
 import { Law } from "../models/Law.model.js";
 import { EvidenceChecklist } from "../models/EvidenceChecklist.model.js";
 import { findBestAuthority } from "./authorityMapper.service.js";
@@ -155,6 +156,20 @@ export const analyzeCivicIssue = async ({ description, location, reportedBy }) =
     procedureSteps,
     aiEvidenceItems
   });
+
+  // Append an initial timeline event for this case (best-effort).
+  try {
+    await CaseTimelineEvent.create({
+      caseId: issueDoc._id,
+      userId: reportedBy || undefined,
+      eventTitle: "Case created",
+      eventDescription: "Issue analysed by NyayaSetu and initial guidance generated.",
+      timestamp: issueDoc.createdAt
+    });
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error("[caseTimeline] Failed to create initial case event:", err.message);
+  }
 
   return {
     issue: issueDoc.toObject(),

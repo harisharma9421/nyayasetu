@@ -1,6 +1,6 @@
 import express from "express";
 import Joi from "joi";
-import { register, login, createAnonymousSession, me, refresh } from "../controllers/auth.controller.js";
+import { register, login, createAnonymousSession, me, refresh, elevateToAdmin } from "../controllers/auth.controller.js";
 import { validate } from "../middlewares/validation.middleware.js";
 import { authRequired } from "../middlewares/auth.middleware.js";
 
@@ -26,11 +26,16 @@ const refreshSchema = Joi.object({
   refreshToken: Joi.string().required()
 });
 
+const elevateSchema = Joi.object({
+  adminCode: Joi.string().required()
+});
+
 router.post("/register", validate(registerSchema), register);
 router.post("/login", validate(loginSchema), login);
 router.post("/refresh", validate(refreshSchema), refresh);
 router.post("/anonymous", createAnonymousSession);
 router.get("/me", authRequired, me);
+router.post("/elevate-admin", authRequired, validate(elevateSchema), elevateToAdmin);
 
 export default router;
 
